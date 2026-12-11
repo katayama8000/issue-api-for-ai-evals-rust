@@ -1,0 +1,18 @@
+[package]
+name = "issue-api-for-ai-evals-rust"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.90"
+publish = false
+
+[workspace]
+members = ["rest", "graphql", "issue-bundle"]
+resolver = "2"
+
+[dependencies]
+axum = "0.8"
+issue-api-bundle = { path = "issue-bundle" }
+issue-api-graphql = { path = "graphql" }
+issue-api-rest = { path = "rest" }
+rusqlite = { version = "0.37", features = ["bundled"] }
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread"] }

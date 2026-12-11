@@ -1,0 +1,2 @@
+*.md linguist-language=Markdown linguist-detectable -linguist-documentation
+*.sql linguist-language=SQL linguist-detectable
