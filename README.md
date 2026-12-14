@@ -24,15 +24,17 @@ See each variant's README for examples and [evals/](evals/) for starter comparis
 
 ## Issue bundle formats
 
-After starting `cargo run -- --issue-bundle`, try both formats:
+After starting `cargo run -- --issue-bundle`, try all three formats:
 
 ```sh
 curl -fsS 'http://127.0.0.1:3002/issues/DEMO-2/bundle?include_comments=true&limit=2'
 curl -fsS 'http://127.0.0.1:3002/issues/DEMO-2/bundle?include_comments=true&limit=2&format=markdown'
+curl -fsS 'http://127.0.0.1:3002/issues/DEMO-2/bundle?include_comments=true&limit=2&format=toon'
 ```
 
-JSON is the default. Markdown returns the same issue data, comments, IDs,
-and pagination information without summarizing or truncating the text.
+JSON is the default. Markdown and [TOON](https://toonformat.dev/) return the
+same issue data, comments, IDs, and pagination information without summarizing
+or truncating the text. See the [format comparison](evals/bundle-format-comparison.ja.md).
 
 ## Load or remove generated fixtures
 
