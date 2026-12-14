@@ -23,3 +23,5 @@ For a format-only comparison, use the same issue bundle request and change only
 `format=json` to `format=markdown`. Keep comment selection and pagination fixed.
 Report response bytes or model input tokens separately; bytes and tokens are not
 interchangeable. For a full agent run, also record whether tool calls differ.
+
+- [JSON・Markdown・TOONの比較（長文・多コメント）](bundle-format-comparison.ja.md)

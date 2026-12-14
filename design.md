@@ -62,10 +62,10 @@ other API styles against it.
 
 ## Issue bundle response formats
 
-- Keep JSON as the default. Add `format=markdown` to the same endpoint.
+- Keep JSON as the default. Offer `format=markdown` and `format=toon` on the same endpoint.
 - Keep selection, ordering, pagination, issue keys, comment IDs, and original
   text identical. Change only the representation, not the retrieval logic.
-- Compare the same questions in both formats to measure the effect on grounded
+- Compare the same questions across the formats to measure the effect on grounded
   correctness and model input tokens without changing API call count.
 
 ## GitHub language statistics

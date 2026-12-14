@@ -27,6 +27,7 @@ enum Format {
     #[default]
     Json,
     Markdown,
+    Toon,
 }
 
 #[derive(Serialize)]
@@ -197,6 +198,18 @@ async fn get_issue_bundle(
                 issue.markdown(),
             )
                 .into_response(),
+            Format::Toon => match toon_format::encode_default(&issue) {
+                Ok(body) => {
+                    ([(header::CONTENT_TYPE, "text/toon; charset=utf-8")], body).into_response()
+                }
+                Err(err) => {
+                    eprintln!("TOON response encoding failed: {err}");
+                    error(
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        "response encoding failed",
+                    )
+                }
+            },
         },
         Ok(Ok(None)) => error(StatusCode::NOT_FOUND, "issue not found"),
         result => {
@@ -360,6 +373,42 @@ mod tests {
             "Next comment offset: {}",
             json["comments"]["next_offset"]
         )));
+    }
+
+    #[tokio::test]
+    async fn toon_round_trips_to_the_same_json() {
+        let (_dir, path) = fixture();
+        Connection::open(&path)
+            .unwrap()
+            .execute(
+                "UPDATE comments SET body = ?1 WHERE id = 4",
+                [r#"日本語, "引用""#.to_string() + "\n  key: null\n項目[2]{a,b}:\n"],
+            )
+            .unwrap();
+        let app = app(path);
+        for uri in [
+            "/issues/DEMO-2/bundle?include_comments=true&limit=1",
+            "/issues/DEMO-2/bundle?include_comments=true&limit=1&offset=1",
+            "/issues/DEMO-3/bundle?include_comments=true",
+            "/issues/DEMO-3/bundle?include_comments=false",
+        ] {
+            let (status, json) = get(app.clone(), uri).await;
+            assert_eq!(status, StatusCode::OK);
+            let request = Request::builder()
+                .uri(format!("{uri}&format=toon"))
+                .body(Body::empty())
+                .unwrap();
+            let response = app.clone().oneshot(request).await.unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            assert_eq!(
+                response.headers()[header::CONTENT_TYPE],
+                "text/toon; charset=utf-8"
+            );
+            let bytes = to_bytes(response.into_body(), 100_000).await.unwrap();
+            let decoded: Value =
+                toon_format::decode_default(std::str::from_utf8(&bytes).unwrap()).unwrap();
+            assert_eq!(decoded, json, "{uri}");
+        }
     }
 
     #[tokio::test]

@@ -16,12 +16,14 @@ apply only to that comment page. Use `comments.next_offset` to fetch more.
 Without the flag, no comments are read from SQLite or included in the response.
 Unknown issue keys return HTTP 404. All variants use the same SQLite fixtures.
 
-## JSON and Markdown
+## JSON, Markdown, and TOON
 
-JSON remains the default (`format=json`). Add `format=markdown` to get the same
-issue fields, original description, comments, and pagination metadata as
-`text/markdown`. Neither format summarizes or truncates the text.
+JSON remains the default (`format=json`). Use `format=markdown` for
+`text/markdown` or `format=toon` for `text/toon`. All formats return the same issue
+fields, original description, comments, and pagination metadata without
+summarizing or truncating the text.
 
 ```sh
 curl -fsS 'http://127.0.0.1:3002/issues/DEMO-2/bundle?include_comments=true&limit=2&format=markdown'
+curl -fsS 'http://127.0.0.1:3002/issues/DEMO-2/bundle?include_comments=true&limit=2&format=toon'
 ```
